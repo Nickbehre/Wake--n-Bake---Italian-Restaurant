@@ -8,30 +8,21 @@ import { toLocalizedCategory, type MenuCategoryPayload } from '@/lib/data/menu-t
 import MenuCategorySection from '@/components/menu/MenuCategorySection';
 import MenuPDFButton from '@/components/menu/MenuPDFButton';
 import CartDrawer from '@/components/cart/CartDrawer';
-import MenuPhotoOverlay, { type MenuPhoto } from '@/components/menu/MenuPhotoOverlay';
+import MenuPhotoOverlay from '@/components/menu/MenuPhotoOverlay';
+import { SCHIACCIATA_MENU_PHOTOS, TOGO_MENU_PHOTOS } from '@/lib/data/menu-photos';
 import OrderingUnavailable from '@/components/ui/OrderingUnavailable';
 import ProductDetailModal from '@/components/menu/ProductDetailModal';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { useLocation } from '@/lib/context/LocationContext';
-import { ChefHat, ShoppingBag, ChevronDown, MapPin, Wrench, ArrowRight } from 'lucide-react';
+import { ChefHat, ShoppingBag, ChevronDown, MapPin, ArrowRight } from 'lucide-react';
 import SplitTextReveal from '@/components/animation/SplitTextReveal';
 import type { Product } from '@/lib/types/order';
-
-const schiacciatMenuPhotos: MenuPhoto[] = [
-  { src: '/assets/menu/menu-pork.jpg', alt: 'Schiacciata Pork Menu', label: 'Schiacciata — Pork', color: 'bg-crust' },
-  { src: '/assets/menu/menu-beef-fish.jpg', alt: 'Schiacciata Beef & Fish Menu', label: 'Schiacciata — Beef & Fish', color: 'bg-crust' },
-  { src: '/assets/menu/menu-veggie.jpg', alt: 'Schiacciata Vegetarian Menu', label: 'Schiacciata — Vegetarian', color: 'bg-crust' },
-];
-
-const togoMenuPhotos: MenuPhoto[] = [
-  { src: '/assets/menu/schiacciatamenutogo.jpg', alt: 'Schiacciata To-Go Menu', label: 'Schiacciata To-Go', color: 'bg-pistachio' },
-  { src: '/assets/menu/coffeeandsweetsmenu.jpg', alt: 'Coffee & Sweet Treats Menu', label: 'Coffee & Sweet Treats', color: 'bg-pistachio' },
-];
 
 export default function MenuPage() {
   const { t, language } = useLanguage();
   const { locationId, location, otherLocation, switchLocation } = useLocation();
-  const underMaintenance = location.menuUnderMaintenance;
+  const photosOnly = location.menuPhotosOnly;
+  const schiacciatMenuPhotos = SCHIACCIATA_MENU_PHOTOS[locationId];
 
   // Menu komt uit Supabase (beheerbaar via het dashboard)
   const [menuData, setMenuData] = useState<MenuCategoryPayload[] | null>(null);
@@ -123,8 +114,8 @@ export default function MenuPage() {
 
   return (
     <div className="min-h-screen bg-flour pt-36 md:pt-40 pb-20">
-      {/* Floating Menu Navigation Buttons — appear on scroll (verborgen bij onderhoud) */}
-      {!underMaintenance && (
+      {/* Floating Menu Navigation Buttons — appear on scroll (verborgen als er alleen een menukaart is) */}
+      {!photosOnly && (
       <AnimatePresence>
         {showFloatingButtons && (
           <>
@@ -243,32 +234,51 @@ export default function MenuPage() {
           </button>
         </motion.div>
 
-        {underMaintenance ? (
-          /* ─── Xpress: online menu nog in onderhoud ─── */
+        {photosOnly ? (
+          /* ─── Xpress: menukaart als foto, nog niet online te bestellen ─── */
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mx-auto max-w-2xl text-center py-10 md:py-16"
+            className="mx-auto max-w-2xl text-center"
           >
-            <div className="mx-auto mb-8 w-20 h-20 rounded-full bg-accent/10 flex items-center justify-center">
-              <Wrench className="w-9 h-9 text-accent" />
-            </div>
             <span className="inline-block font-oswald text-xs uppercase tracking-[0.2em] text-accent mb-4">
-              {t('menuPage.maintenanceTag')}
+              {t('menuPage.photosTag')}
             </span>
             <h2 className="font-comodo text-4xl md:text-5xl text-espresso mb-5">
-              {t('menuPage.maintenanceTitle')}
+              {t('menuPage.photosTitle')}
             </h2>
             <p className="font-lato text-lg text-espresso/70 leading-relaxed mb-10">
-              {t('menuPage.maintenanceBody')}
+              {t('menuPage.photosBody')}
             </p>
-            <button
-              onClick={() => switchLocation('original')}
-              className="inline-flex items-center gap-3 bg-accent text-white font-oswald font-bold uppercase tracking-wider px-8 py-4 rounded-full transition-all duration-300 hover:shadow-2xl group"
-            >
-              {t('menuPage.maintenanceCta')}
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
+            <div className="space-y-8 mb-10">
+              {schiacciatMenuPhotos.map((photo, i) => (
+                <button
+                  key={photo.src}
+                  onClick={() => openSchiacciatOverlay(i)}
+                  aria-label={`${photo.label} — ${t('story.clickToEnlarge')}`}
+                  className="relative block w-full aspect-[715/1000] rounded-2xl overflow-hidden shadow-xl cursor-pointer"
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    priority={i === 0}
+                    className="object-cover"
+                    sizes="(max-width: 704px) 100vw, 672px"
+                  />
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-col items-center gap-5">
+              <MenuPDFButton />
+              <button
+                onClick={() => switchLocation('original')}
+                className="inline-flex items-center gap-3 bg-accent text-white font-oswald font-bold uppercase tracking-wider px-8 py-4 rounded-full transition-all duration-300 hover:shadow-2xl group"
+              >
+                {t('menuPage.photosCta')}
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
           </motion.div>
         ) : menuLoading ? (
           /* ─── Menu wordt geladen uit Supabase ─── */
@@ -547,7 +557,7 @@ export default function MenuPage() {
       <MenuPhotoOverlay
         isOpen={togoOverlayOpen}
         onClose={() => setTogoOverlayOpen(false)}
-        photos={togoMenuPhotos}
+        photos={TOGO_MENU_PHOTOS}
         initialIndex={togoOverlayIndex}
       />
 

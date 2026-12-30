@@ -3,25 +3,17 @@
 import { useState, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Coffee, Leaf, Fish, Sandwich, UtensilsCrossed } from 'lucide-react'
+import { ArrowRight, Coffee, Leaf, Beef, Sandwich, UtensilsCrossed } from 'lucide-react'
 import { useGSAP } from '@gsap/react'
 import { useLanguage } from '@/lib/context/LanguageContext'
 import { gsap } from '@/lib/animation/gsap'
 import SplitTextReveal from '@/components/animation/SplitTextReveal'
 import Reveal from '@/components/animation/Reveal'
 import Magnetic from '@/components/animation/Magnetic'
-import MenuPhotoOverlay, { type MenuPhoto } from '@/components/menu/MenuPhotoOverlay'
-
-const schiacciatMenuPhotos: MenuPhoto[] = [
-  { src: '/assets/menu/menu-pork.jpg', alt: 'Schiacciata Pork Menu', label: 'Schiacciata — Pork', color: 'bg-crust' },
-  { src: '/assets/menu/menu-beef-fish.jpg', alt: 'Schiacciata Beef & Fish Menu', label: 'Schiacciata — Beef & Fish', color: 'bg-crust' },
-  { src: '/assets/menu/menu-veggie.jpg', alt: 'Schiacciata Vegetarian Menu', label: 'Schiacciata — Vegetarian', color: 'bg-crust' },
-]
-
-const togoMenuPhotos: MenuPhoto[] = [
-  { src: '/assets/menu/schiacciatamenutogo.jpg', alt: 'Schiacciata To-Go Menu', label: 'Schiacciata To-Go', color: 'bg-pistachio' },
-  { src: '/assets/menu/coffeeandsweetsmenu.jpg', alt: 'Coffee & Sweet Treats Menu', label: 'Coffee & Sweet Treats', color: 'bg-pistachio' },
-]
+import MenuPhotoOverlay from '@/components/menu/MenuPhotoOverlay'
+import { useLocation } from '@/lib/context/LocationContext'
+import type { LocationId } from '@/lib/data/locations'
+import { SCHIACCIATA_MENU_PHOTOS, TOGO_MENU_PHOTOS } from '@/lib/data/menu-photos'
 
 interface MenuCard {
   id: string
@@ -34,37 +26,10 @@ interface MenuCard {
   groupIndex: number
 }
 
-const menuCards: MenuCard[] = [
-  {
-    id: 'pork',
-    image: '/assets/menu/menu-pork.jpg',
-    label: 'menu.category.pork',
-    sub: 'menuPage.schiacciatMenuTag',
-    icon: <UtensilsCrossed className="w-4 h-4" />,
-    group: 'schiacciata',
-    groupIndex: 0,
-  },
-  {
-    id: 'beef',
-    image: '/assets/menu/menu-beef-fish.jpg',
-    label: 'menu.category.beef',
-    sub: 'menuPage.schiacciatMenuTag',
-    icon: <Fish className="w-4 h-4" />,
-    group: 'schiacciata',
-    groupIndex: 1,
-  },
-  {
-    id: 'vegetarian',
-    image: '/assets/menu/menu-veggie.jpg',
-    label: 'menu.category.vegetarian',
-    sub: 'menuPage.schiacciatMenuTag',
-    icon: <Leaf className="w-4 h-4" />,
-    group: 'schiacciata',
-    groupIndex: 2,
-  },
+const togoCards: MenuCard[] = [
   {
     id: 'togo',
-    image: '/assets/menu/schiacciatamenutogo.jpg',
+    image: TOGO_MENU_PHOTOS[0].src,
     label: 'Schiacciata To-Go',
     sub: 'menuPage.togoMenuTag',
     icon: <Sandwich className="w-4 h-4" />,
@@ -73,7 +38,7 @@ const menuCards: MenuCard[] = [
   },
   {
     id: 'coffee',
-    image: '/assets/menu/coffeeandsweetsmenu.jpg',
+    image: TOGO_MENU_PHOTOS[1].src,
     label: 'Coffee & Sweet Treats',
     sub: 'menuPage.togoMenuTag',
     icon: <Coffee className="w-4 h-4" />,
@@ -82,6 +47,51 @@ const menuCards: MenuCard[] = [
   },
 ]
 
+const menuCardsByLocation: Record<LocationId, MenuCard[]> = {
+  original: [
+    {
+      id: 'pork',
+      image: SCHIACCIATA_MENU_PHOTOS.original[0].src,
+      label: 'menu.category.pork',
+      sub: 'menuPage.schiacciatMenuTag',
+      icon: <UtensilsCrossed className="w-4 h-4" />,
+      group: 'schiacciata',
+      groupIndex: 0,
+    },
+    {
+      id: 'beef',
+      image: SCHIACCIATA_MENU_PHOTOS.original[1].src,
+      label: 'menu.category.beef',
+      sub: 'menuPage.schiacciatMenuTag',
+      icon: <Beef className="w-4 h-4" />,
+      group: 'schiacciata',
+      groupIndex: 1,
+    },
+    {
+      id: 'vegetarian',
+      image: SCHIACCIATA_MENU_PHOTOS.original[2].src,
+      label: 'menu.category.vegetarian',
+      sub: 'menuPage.schiacciatMenuTag',
+      icon: <Leaf className="w-4 h-4" />,
+      group: 'schiacciata',
+      groupIndex: 2,
+    },
+    ...togoCards,
+  ],
+  express: [
+    {
+      id: 'xpress',
+      image: SCHIACCIATA_MENU_PHOTOS.express[0].src,
+      label: 'menu.category.xpress',
+      sub: 'menuPage.schiacciatMenuTag',
+      icon: <UtensilsCrossed className="w-4 h-4" />,
+      group: 'schiacciata',
+      groupIndex: 0,
+    },
+    ...togoCards,
+  ],
+}
+
 /**
  * Menu-showpiece: op desktop een gepinde horizontale scroll-galerij
  * met container-parallax per kaart; op mobiel een native snap-carousel.
@@ -89,15 +99,17 @@ const menuCards: MenuCard[] = [
  */
 export default function MenuSection() {
   const { t } = useLanguage()
+  const { locationId } = useLocation()
+  const menuCards = menuCardsByLocation[locationId]
   const sectionRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
   const [overlayOpen, setOverlayOpen] = useState(false)
-  const [overlayPhotos, setOverlayPhotos] = useState<MenuPhoto[]>(schiacciatMenuPhotos)
+  const [overlayPhotos, setOverlayPhotos] = useState(SCHIACCIATA_MENU_PHOTOS[locationId])
   const [overlayIndex, setOverlayIndex] = useState(0)
 
   const openCard = (card: MenuCard) => {
-    setOverlayPhotos(card.group === 'schiacciata' ? schiacciatMenuPhotos : togoMenuPhotos)
+    setOverlayPhotos(card.group === 'schiacciata' ? SCHIACCIATA_MENU_PHOTOS[locationId] : TOGO_MENU_PHOTOS)
     setOverlayIndex(card.groupIndex)
     setOverlayOpen(true)
   }
@@ -135,7 +147,8 @@ export default function MenuSection() {
         }
       )
     },
-    { scope: sectionRef }
+    // Opnieuw opbouwen bij filiaalwissel: Xpress heeft minder kaarten → kortere pin
+    { scope: sectionRef, dependencies: [locationId], revertOnUpdate: true }
   )
 
   return (

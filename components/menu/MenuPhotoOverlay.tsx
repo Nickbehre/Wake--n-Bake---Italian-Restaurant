@@ -4,13 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-
-export interface MenuPhoto {
-  src: string;
-  alt: string;
-  label: string;
-  color: string;
-}
+import type { MenuPhoto } from '@/lib/data/menu-photos';
 
 interface MenuPhotoOverlayProps {
   isOpen: boolean;
@@ -93,9 +87,9 @@ export default function MenuPhotoOverlay({ isOpen, onClose, photos, initialIndex
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="absolute top-4 left-1/2 -translate-x-1/2 md:top-6 z-20"
+              className="absolute top-5 inset-x-16 md:top-6 z-20 flex justify-center pointer-events-none"
             >
-              <span className={`inline-flex items-center gap-2 ${current.color} text-white font-oswald text-sm md:text-base uppercase tracking-wider px-5 py-2.5 rounded-full shadow-lg`}>
+              <span className={`inline-flex items-center gap-2 ${current.color} text-white text-center font-oswald text-xs md:text-base uppercase tracking-wider px-4 md:px-5 py-2.5 rounded-full shadow-lg`}>
                 {current.label}
               </span>
             </motion.div>

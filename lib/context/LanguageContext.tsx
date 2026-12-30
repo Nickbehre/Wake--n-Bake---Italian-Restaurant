@@ -63,8 +63,9 @@ const translations: Record<Language, Record<string, string>> = {
     'menu.regular': 'Normaal',
     'menu.large': 'Groot',
     'menu.category.pork': 'Varken Schiacciata',
-    'menu.category.vegetarian': 'Vegetarische Schiacciata',
-    'menu.category.beef': 'Rund | Vis Schiacciata',
+    'menu.category.vegetarian': 'Vegetarisch | Vis Schiacciata',
+    'menu.category.beef': 'Rund Schiacciata',
+    'menu.category.xpress': 'Xpress Signature Schiacciata',
     'menu.viewFull': 'Bekijk Volledig Menu',
 
     // Menu Page
@@ -90,11 +91,10 @@ const translations: Record<Language, Record<string, string>> = {
     'menuPage.schiacciatMenuTag': 'Vers op bestelling',
     'menuPage.alsoAvailable': 'Ook Verkrijgbaar',
     'menuPage.calzoneSubtitle': 'Folded Pizza',    'menuPage.viewingMenuOf': 'Je bekijkt het menu van',
-    'menuPage.maintenanceTag': 'In onderhoud',
-    'menuPage.maintenanceTitle': 'Het Xpress-menu is in onderhoud',
-    'menuPage.maintenanceBody':
-      'We zetten het online menu van onze Xpress-locatie nog in elkaar. Binnenkort kun je hier alles bekijken en bestellen. Bekijk ondertussen het volledige menu van ons Panificio.',
-    'menuPage.maintenanceCta': 'Bekijk het Panificio-menu',
+    'menuPage.photosTag': 'Vers op bestelling',
+    'menuPage.photosTitle': 'Xpress Signature Schiacciata',
+    'menuPage.photosBody': 'Dit is het menu van onze Xpress-locatie. Kom langs aan de Heisteeg 8 en bestel aan de balie.',
+    'menuPage.photosCta': 'Bekijk het Panificio-menu',
 
     // Location Section
     'location.headline': 'Kom Proeven.',
@@ -479,8 +479,9 @@ const translations: Record<Language, Record<string, string>> = {
     'menu.regular': 'Regular',
     'menu.large': 'Large',
     'menu.category.pork': 'Pork Schiacciata',
-    'menu.category.vegetarian': 'Vegetarian Schiacciata',
-    'menu.category.beef': 'Beef | Fish Schiacciata',
+    'menu.category.vegetarian': 'Vegetarian | Fish Schiacciata',
+    'menu.category.beef': 'Beef Schiacciata',
+    'menu.category.xpress': 'Xpress Signature Schiacciata',
     'menu.viewFull': 'View Full Menu',
 
     // Menu Page
@@ -506,11 +507,10 @@ const translations: Record<Language, Record<string, string>> = {
     'menuPage.schiacciatMenuTag': 'Made to order',
     'menuPage.alsoAvailable': 'Also Available',
     'menuPage.calzoneSubtitle': 'Folded Pizza',    'menuPage.viewingMenuOf': "You're viewing the menu of",
-    'menuPage.maintenanceTag': 'Under maintenance',
-    'menuPage.maintenanceTitle': 'The Xpress menu is under maintenance',
-    'menuPage.maintenanceBody':
-      "We're still putting together the online menu for our Xpress location. You'll be able to browse and order here soon. In the meantime, explore the full menu of our Panificio.",
-    'menuPage.maintenanceCta': 'View the Panificio menu',
+    'menuPage.photosTag': 'Made to order',
+    'menuPage.photosTitle': 'Xpress Signature Schiacciata',
+    'menuPage.photosBody': 'This is the menu of our Xpress location. Drop by at Heisteeg 8 and order at the counter.',
+    'menuPage.photosCta': 'View the Panificio menu',
 
     // Location Section
     'location.headline': 'Come Taste It.',
