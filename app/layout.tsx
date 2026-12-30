@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import { Montserrat, Lato, Playfair_Display, Oswald } from 'next/font/google'
+import { Montserrat, Lato, Lobster, Playfair_Display, Oswald } from 'next/font/google'
 import { LOCATIONS, toOpeningHoursSchema } from '@/lib/data/locations'
+import { SITE_URL } from '@/lib/data/site'
 import './globals.css'
 
 const montserrat = Montserrat({
@@ -13,6 +14,13 @@ const lato = Lato({
   weight: ['300', '400', '700'],
   subsets: ['latin'],
   variable: '--font-lato',
+  display: 'swap',
+})
+
+const lobster = Lobster({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-lobster',
   display: 'swap',
 })
 
@@ -29,6 +37,7 @@ const oswald = Oswald({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Wake N' Bake Panificio | Authentieke Italiaanse Bakkerij in Amsterdam",
   description:
     "Geniet van vers gebakken focaccia, schiacciata en Italiaanse specialiteiten. Twee locaties in hartje Amsterdam: Vijzelstraat 93h en Wake N' Bake Xpress aan de Heisteeg (bij het Spui).",
@@ -37,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Wake N' Bake Panificio | Vers Italiaans Brood",
     description: 'Authentieke Italiaanse bakkerij in Amsterdam',
-    url: 'https://www.wakenbakepanificio.nl',
+    url: SITE_URL,
     siteName: "Wake N' Bake Panificio",
     locale: 'nl_NL',
     type: 'website',
@@ -71,7 +80,7 @@ export default function RootLayout({
                 return {
                   '@context': 'https://schema.org',
                   '@type': 'Bakery',
-                  '@id': `https://www.wakenbakepanificio.nl/#${id}`,
+                  '@id': `${SITE_URL}/#${id}`,
                   name: loc.name,
                   description:
                     id === 'express'
@@ -92,8 +101,10 @@ export default function RootLayout({
                   telephone: loc.phone,
                   url:
                     id === 'express'
-                      ? 'https://www.wakenbakepanificio.nl/?loc=express'
-                      : 'https://www.wakenbakepanificio.nl',
+                      ? `${SITE_URL}/?loc=express`
+                      : SITE_URL,
+                  image: `${SITE_URL}/assets/hero/hero-1.jpeg`,
+                  hasMenu: `${SITE_URL}/menu`,
                   servesCuisine: 'Italian',
                   priceRange: '€€',
                   openingHoursSpecification: toOpeningHoursSchema(loc),
@@ -108,7 +119,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${montserrat.variable} ${lato.variable} ${playfair.variable} ${oswald.variable} font-lato antialiased`}
+        className={`${montserrat.variable} ${lato.variable} ${lobster.variable} ${playfair.variable} ${oswald.variable} font-lato antialiased`}
       >
         {children}
       </body>

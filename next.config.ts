@@ -22,6 +22,14 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 828, 1080, 1920, 2048],
     imageSizes: [64, 128, 256, 384],
   },
+  // Oude bestelroute (zonder betaling) is vervangen door /menu → /checkout
+  async redirects() {
+    return ['/order', '/checkout-options', '/order-checkout'].map((source) => ({
+      source,
+      destination: '/menu',
+      permanent: true,
+    }))
+  },
   async headers() {
     return [
       {
@@ -33,6 +41,11 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      // Beheer- en afrekenpagina's horen niet in Google
+      ...['/admin/:path*', '/checkout', '/order-success'].map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      })),
     ]
   },
 }

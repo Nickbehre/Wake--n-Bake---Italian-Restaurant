@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Lobster&display=swap');
-
 /* Comodo Stamp Font - CC BY 4.0 License */
 /* Font from https://www.onlinewebfonts.com is licensed by CC BY 4.0 */
 @font-face {
   font-family: 'Comodo Stamp';
-  src: url('/fonts/Comodo-Stamp.ttf') format('truetype');
+  src: url('/fonts/Comodo-Stamp.woff2') format('woff2'),
+    url('/fonts/Comodo-Stamp.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -77,7 +76,7 @@ html[data-location='express'] {
 
   /* Brand font styling - Lobster with text shadow like the logo */
   .font-brand {
-    font-family: 'Lobster', cursive;
+    font-family: var(--font-lobster), cursive;
     color: #F9F7F2; /* Flour White fill */
     text-shadow:
       -2px -2px 0 #8B1E25,
@@ -89,7 +88,7 @@ html[data-location='express'] {
 
   /* Smaller brand text variant */
   .font-brand-sm {
-    font-family: 'Lobster', cursive;
+    font-family: var(--font-lobster), cursive;
     color: #F9F7F2;
     text-shadow:
       -1px -1px 0 #8B1E25,
@@ -101,7 +100,7 @@ html[data-location='express'] {
 
   /* Brand text on light backgrounds */
   .font-brand-dark {
-    font-family: 'Lobster', cursive;
+    font-family: var(--font-lobster), cursive;
     color: #2C2C2C;
     text-shadow:
       -2px -2px 0 #D4A056,
@@ -112,7 +111,7 @@ html[data-location='express'] {
 
   /* Brand text - tomato variant for accent */
   .font-brand-tomato {
-    font-family: 'Lobster', cursive;
+    font-family: var(--font-lobster), cursive;
     color: #CE2029;
     text-shadow:
       -1px -1px 0 #F9F7F2,

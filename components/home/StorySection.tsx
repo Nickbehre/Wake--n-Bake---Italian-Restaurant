@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
 import { useLanguage } from '@/lib/context/LanguageContext'
 import { Play, X, Instagram, Volume2, VolumeX } from 'lucide-react'
@@ -11,6 +11,8 @@ const instagramReels = [
   {
     id: 1,
     video: '/assets/videos/story-1.mp4',
+    poster: '/assets/videos/story-1.jpg',
+    preview: '/assets/videos/story-1-preview.mp4',
     captionKey: 'story.video1.caption',
     descriptionKey: 'story.video1.description',
     rotation: -3,
@@ -18,6 +20,8 @@ const instagramReels = [
   {
     id: 2,
     video: '/assets/videos/story-2.mp4',
+    poster: '/assets/videos/story-2.jpg',
+    preview: '/assets/videos/story-2-preview.mp4',
     captionKey: 'story.video2.caption',
     descriptionKey: 'story.video2.description',
     rotation: 2,
@@ -25,6 +29,8 @@ const instagramReels = [
   {
     id: 3,
     video: '/assets/videos/story-3.mp4',
+    poster: '/assets/videos/story-3.jpg',
+    preview: '/assets/videos/story-3-preview.mp4',
     captionKey: 'story.video3.caption',
     descriptionKey: 'story.video3.description',
     rotation: -2,
@@ -42,6 +48,18 @@ function ReelCard({ reel, index, onOpen }: ReelCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const isInView = useInView(cardRef, { once: true, margin: '-100px' })
+  const isPlaying = useInView(cardRef, { amount: 0.25 })
+
+  // Video's pas laden en afspelen als ze in beeld zijn (scheelt mobiele data)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    if (isPlaying && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.play().catch(() => {})
+    } else {
+      video.pause()
+    }
+  }, [isPlaying])
 
   return (
     <motion.div
@@ -75,12 +93,12 @@ function ReelCard({ reel, index, onOpen }: ReelCardProps) {
           {/* Real Video - muted, loop, autoplay with fallback background */}
           <video
             ref={videoRef}
-            src={reel.video}
+            src={reel.preview}
             muted
             loop
             playsInline
-            autoPlay
-            preload="auto"
+            preload="none"
+            poster={reel.poster}
             className="absolute inset-0 w-full h-full object-cover bg-[#2C2C2C]"
             style={{ backgroundColor: '#2C2C2C' }}
           />

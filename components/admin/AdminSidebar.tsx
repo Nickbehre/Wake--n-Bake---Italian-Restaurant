@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, ClipboardList, Settings, LogOut, ChefHat, UtensilsCrossed, BookOpen, TrendingUp, Menu as MenuIcon, X } from 'lucide-react'
+import { LayoutDashboard, ClipboardList, Settings, LogOut, ChefHat, UtensilsCrossed, BookOpen, ImageIcon, TrendingUp, Menu as MenuIcon, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { dutchDayBounds } from '@/lib/utils/dutch-time'
@@ -61,6 +61,7 @@ export default function AdminSidebar() {
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, badge: 0 },
     { href: '/admin/orders', label: 'Orders', icon: ClipboardList, badge: badges.orders },
     { href: '/admin/menu', label: 'Menu', icon: BookOpen, badge: 0 },
+    { href: '/admin/menu/cards', label: 'Menu cards', icon: ImageIcon, badge: 0 },
     { href: '/admin/menu/insights', label: 'Insights', icon: TrendingUp, badge: 0 },
     { href: '/admin/catering', label: 'Catering', icon: UtensilsCrossed, badge: badges.catering },
     { href: '/admin/settings', label: 'Settings', icon: Settings, badge: 0 },

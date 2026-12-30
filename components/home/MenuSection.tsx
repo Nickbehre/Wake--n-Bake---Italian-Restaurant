@@ -13,11 +13,11 @@ import Magnetic from '@/components/animation/Magnetic'
 import MenuPhotoOverlay from '@/components/menu/MenuPhotoOverlay'
 import { useLocation } from '@/lib/context/LocationContext'
 import type { LocationId } from '@/lib/data/locations'
-import { SCHIACCIATA_MENU_PHOTOS, TOGO_MENU_PHOTOS } from '@/lib/data/menu-photos'
+import { SCHIACCIATA_SLOTS, TOGO_SLOTS, type MenuCardSlot, type MenuPhoto, type MenuPhotoMap } from '@/lib/data/menu-photos'
 
 interface MenuCard {
   id: string
-  image: string
+  slot: MenuCardSlot
   /** vertaal-key óf letterlijke tekst */
   label: string
   sub: string
@@ -29,7 +29,7 @@ interface MenuCard {
 const togoCards: MenuCard[] = [
   {
     id: 'togo',
-    image: TOGO_MENU_PHOTOS[0].src,
+    slot: 'togo',
     label: 'Schiacciata To-Go',
     sub: 'menuPage.togoMenuTag',
     icon: <Sandwich className="w-4 h-4" />,
@@ -38,7 +38,7 @@ const togoCards: MenuCard[] = [
   },
   {
     id: 'coffee',
-    image: TOGO_MENU_PHOTOS[1].src,
+    slot: 'coffee',
     label: 'Coffee & Sweet Treats',
     sub: 'menuPage.togoMenuTag',
     icon: <Coffee className="w-4 h-4" />,
@@ -51,7 +51,7 @@ const menuCardsByLocation: Record<LocationId, MenuCard[]> = {
   original: [
     {
       id: 'pork',
-      image: SCHIACCIATA_MENU_PHOTOS.original[0].src,
+      slot: 'pork',
       label: 'menu.category.pork',
       sub: 'menuPage.schiacciatMenuTag',
       icon: <UtensilsCrossed className="w-4 h-4" />,
@@ -60,7 +60,7 @@ const menuCardsByLocation: Record<LocationId, MenuCard[]> = {
     },
     {
       id: 'beef',
-      image: SCHIACCIATA_MENU_PHOTOS.original[1].src,
+      slot: 'beef',
       label: 'menu.category.beef',
       sub: 'menuPage.schiacciatMenuTag',
       icon: <Beef className="w-4 h-4" />,
@@ -69,7 +69,7 @@ const menuCardsByLocation: Record<LocationId, MenuCard[]> = {
     },
     {
       id: 'vegetarian',
-      image: SCHIACCIATA_MENU_PHOTOS.original[2].src,
+      slot: 'veggie-fish',
       label: 'menu.category.vegetarian',
       sub: 'menuPage.schiacciatMenuTag',
       icon: <Leaf className="w-4 h-4" />,
@@ -81,7 +81,7 @@ const menuCardsByLocation: Record<LocationId, MenuCard[]> = {
   express: [
     {
       id: 'xpress',
-      image: SCHIACCIATA_MENU_PHOTOS.express[0].src,
+      slot: 'xpress',
       label: 'menu.category.xpress',
       sub: 'menuPage.schiacciatMenuTag',
       icon: <UtensilsCrossed className="w-4 h-4" />,
@@ -97,7 +97,7 @@ const menuCardsByLocation: Record<LocationId, MenuCard[]> = {
  * met container-parallax per kaart; op mobiel een native snap-carousel.
  * Klikken opent de bestaande MenuPhotoOverlay op de juiste foto.
  */
-export default function MenuSection() {
+export default function MenuSection({ photos }: { photos: MenuPhotoMap }) {
   const { t } = useLanguage()
   const { locationId } = useLocation()
   const menuCards = menuCardsByLocation[locationId]
@@ -105,11 +105,12 @@ export default function MenuSection() {
   const trackRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
   const [overlayOpen, setOverlayOpen] = useState(false)
-  const [overlayPhotos, setOverlayPhotos] = useState(SCHIACCIATA_MENU_PHOTOS[locationId])
+  const [overlayPhotos, setOverlayPhotos] = useState<MenuPhoto[]>([])
   const [overlayIndex, setOverlayIndex] = useState(0)
 
   const openCard = (card: MenuCard) => {
-    setOverlayPhotos(card.group === 'schiacciata' ? SCHIACCIATA_MENU_PHOTOS[locationId] : TOGO_MENU_PHOTOS)
+    const slots = card.group === 'schiacciata' ? SCHIACCIATA_SLOTS[locationId] : TOGO_SLOTS
+    setOverlayPhotos(slots.map((slot) => photos[slot]))
     setOverlayIndex(card.groupIndex)
     setOverlayOpen(true)
   }
@@ -205,7 +206,7 @@ export default function MenuSection() {
                   className="relative aspect-[5/7] rounded-3xl overflow-hidden shadow-xl"
                 >
                   <Image
-                    src={card.image}
+                    src={photos[card.slot].src}
                     alt={t(card.label)}
                     fill
                     sizes="(max-width: 1024px) 75vw, 26vw"
